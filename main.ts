@@ -56,8 +56,17 @@ function main(): void {
     console.error("entry fails the gate: must be a single sentence");
     process.exit(1);
   }
-  if ((line.match(/\./g) ?? []).length !== 1 || !line.endsWith(".")) {
-    console.error("entry fails the gate: must be exactly one sentence");
+  // Gate: single sentence — no sentence-ending punctuation (., !, ?)
+  // may appear before the final character, i.e. no internal period
+  // followed by more text, and the line must end with one terminator.
+  if (/[.?!]./.test(line)) {
+    console.error(
+      "entry fails the gate: must be a single sentence (sentence-ending punctuation followed by more text)",
+    );
+    process.exit(1);
+  }
+  if (!/[.?!]$/.test(line)) {
+    console.error("entry fails the gate: must end with a sentence terminator");
     process.exit(1);
   }
   mkdirSync(OUT_DIR, { recursive: true });
